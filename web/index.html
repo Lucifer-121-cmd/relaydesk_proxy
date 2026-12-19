@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal desk · RelayDesk Proxy</title>
+<link rel="icon" href="/portal/mark.svg">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/portal/fonts/newsreader.woff2">
+<link rel="stylesheet" href="/portal/style.css">
+<script type="module" src="/portal/app.js"></script>
+</head>
+<body>
+<div id="shade" hidden></div>
+<aside id="sidebar" aria-label="Relay controls">
+  <div class="brand"><img src="/portal/mark.svg" alt=""><div>RelayDesk Proxy<span class="mono-label">Relay desk</span></div>
+    <button class="icon-btn mobile" id="close-menu" aria-label="Close controls"><i data-icon="x"></i></button>
+  </div>
+  <section class="gateway">
+    <div class="between"><h2 class="mono-label">Gateway</h2><span id="state" class="badge"><b></b><span>Connecting</span></span></div>
+    <p class="host"><span id="listen">127.0.0.1:20570</span><em>/v1</em></p>
+    <p id="pid">PID ···</p>
+    <button id="power" disabled><span class="power-mark"></span><span id="power-text">Stop relay</span></button>
+    <div class="system between"><span><i data-icon="clock"></i>Uptime</span><span id="uptime">00:00:00</span></div>
+    <div class="system between"><span><i data-icon="bolt"></i>Autostart</span><button class="switch" id="autostart" role="switch" aria-checked="false" aria-label="Autostart relay on server launch" disabled></button></div>
+  </section>
+  <section class="actions">
+    <h2 class="mono-label">Quick actions</h2>
+    <button id="providers"><i data-icon="key"></i>Manage provider keys<i data-icon="chevron-right"></i></button>
+    <button id="config"><i data-icon="file-code"></i>Reveal proxy config</button>
+    <button id="health-copy"><i data-icon="copy"></i>Copy health-check URL</button>
+  </section>
+  <section class="explainer">
+    <img src="/portal/tower.svg" alt="">
+    <h2 class="mono-label">How it holds the line</h2>
+    <p>When the upstream gets busy, RelayDesk Proxy keeps the call open and retries quietly. Your model and prompt stay intact.</p>
+  </section>
+</aside>
+<main>
+  <header>
+    <div class="between top">
+      <button class="mobile icon-btn" id="menu" aria-label="Open relay controls" aria-controls="sidebar" aria-expanded="false"><i data-icon="menu-2"></i></button>
+      <div class="breadcrumb mono-label"><span>RelayDesk Proxy</span><b>×</b>Codex local relay</div>
+      <nav><a href="/activity.log" target="_blank" rel="noopener">Activity log <i data-icon="arrow-up-right"></i></a>
+        <a href="/healthz" target="_blank" rel="noopener">Health endpoint <i data-icon="arrow-up-right"></i></a></nav>
+    </div>
+    <h1>Signal <span>desk</span></h1>
+    <div class="between subtitle"><p>A calm front desk for a moody upstream.</p>
+      <div class="mode">
+        <button class="view-switch" id="preview" aria-pressed="false" hidden>Sample data<span class="switch"></span></button>
+        <span id="live" role="status"><b></b><strong>Connecting</strong><span></span></span>
+      </div>
+    </div>
+    <button class="mobile" id="mobile-provider" aria-label="Manage provider keys"><i data-icon="key"></i>Manage provider keys</button>
+  </header>
+  <section class="kpis" aria-label="Traffic overview">
+    <article class="delivered">
+      <svg class="waves" viewBox="0 0 380 182" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <h2 class="mono-label"><i data-icon="send"></i>Messages delivered</h2>
+      <div class="value" id="delivered">–</div>
+      <span class="chip pink"><i data-icon="arrow-down"></i><span id="dropped">–</span> dropped</span>
+    </article>
+    <article class="retries">
+      <svg class="orbit" viewBox="0 0 160 160" aria-hidden="true"></svg>
+      <h2 class="mono-label"><i data-icon="refresh"></i>Retries absorbed</h2>
+      <div class="value" id="retries">–</div>
+      <p>Hidden waits across upstream tries</p>
+      <div class="chips"><span class="chip"><b></b><span id="queue">–</span> queue full</span><span class="chip"><b></b><span id="limit">–</span> rate limit</span></div>
+    </article>
+    <article class="inflight">
+      <h2 class="mono-label"><i data-icon="activity"></i>Inflight</h2>
+      <svg class="spark" viewBox="0 0 200 76" preserveAspectRatio="none" aria-label="Recent inflight counts" role="img"></svg>
+      <div class="value" id="inflight">–</div>
+      <p>Codex waiting on the relay</p>
+    </article>
+  </section>
+  <section class="analysis" aria-label="Performance">
+    <article class="delivery">
+      <div class="between">
+        <div><h2>Delivery speed</h2><p>Seconds until Codex hears back</p></div>
+        <label class="select"><select id="window" aria-label="Delivery speed window">
+          <option value="15">Last 15 calls</option><option value="30" selected>Last 30 calls</option><option value="60">Last 60 calls</option>
+        </select><i data-icon="chevron-down"></i></label>
+      </div>
+      <div id="chart" aria-label="Time to first response in seconds"></div>
+      <div class="legend"><span><b class="stripe"></b>Retried</span><span><b class="fast"></b>Under 10s</span><span><b class="mid"></b>10–20s</span><span><b class="slow"></b>20s+</span></div>
+    </article>
+    <article class="weather">
+      <div class="between"><div><h2>Retry weather</h2><p id="weather-desc">Checking conditions</p></div><span id="weather-icon"></span></div>
+      <div class="meter" aria-hidden="true"><div class="fast"></div><div class="coral"></div><div class="dark"></div></div>
+      <div class="legend"><span><b class="fast"></b>Direct <strong id="direct"></strong></span><span><b class="coral"></b>Retried <strong id="retried"></strong></span><span><b class="dark"></b>Interrupted <strong id="interrupted"></strong></span></div>
+      <h3 class="mono-label">Wait causes</h3>
+      <dl>
+        <div><dt><b></b>gateway_queue_full</dt><dd id="queue-total">–</dd></div>
+        <div><dt><b></b>rate_limit_exceeded</dt><dd id="limit-total">–</dd></div>
+        <div><dt><b></b>5xx / network / timeout</dt><dd id="other-total">–</dd></div>
+      </dl>
+      <p class="quote"><i data-icon="wind"></i><span id="quote">No upstream pressure yet.</span></p>
+    </article>
+  </section>
+  <article class="tape">
+    <div class="between">
+      <div><h2>Activity tape</h2><p>Most recent messages first</p></div>
+      <div class="filters">
+        <label class="search"><i data-icon="search"></i><input type="search" placeholder="Search requests" id="search" aria-label="Search requests"></label>
+        <label class="select"><i data-icon="filter"></i><select id="filter" aria-label="Filter activity">
+          <option value="all">All calls</option><option value="direct">Direct</option><option value="retried">Retried</option><option value="interrupted">Interrupted</option><option value="inflight">Inflight</option>
+        </select><i data-icon="chevron-down"></i></label>
+        <button id="pause" class="icon-btn" title="Pause activity tape" aria-label="Pause activity tape"><i data-icon="player-pause"></i></button>
+        <a class="icon-btn" title="Download live activity log" aria-label="Download live activity log" href="/activity.log?download" download><i data-icon="download"></i></a>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Time</th><th>Request</th><th>Tries</th><th>Upstream pushback</th><th>Duration</th><th>Status</th></tr></thead>
+        <tbody></tbody></table>
+    </div>
+    <div id="empty">Connecting to RelayDesk Proxy…</div>
+  </article>
+</main>
+<dialog id="drawer" aria-labelledby="drawer-title">
+  <div class="between drawer-top"><h2 id="drawer-title">Provider keys</h2><button class="icon-btn" aria-label="Close" id="close"><i data-icon="x"></i></button></div>
+  <div id="drawer-content">
+    <section id="provider-panel">
+      <div class="provider-nav">
+        <label class="select"><select id="provider-list" aria-label="Current provider"></select><i data-icon="chevron-down"></i></label>
+        <button id="add" class="btn"><i data-icon="plus"></i>Add provider</button>
+      </div>
+      <form id="provider-form" autocomplete="off">
+        <h3 id="form-title">Configure upstream</h3>
+        <label>Provider name<input required maxlength="80" id="name" placeholder="My upstream"></label>
+        <label>Real base URL<input required type="url" id="url" maxlength="2048" placeholder="https://api.provider.com/v1"></label>
+        <label>Real API key<span class="secret"><input required id="apiKey" type="password" maxlength="8192" placeholder="Enter provider API key" autocomplete="new-password">
+          <button type="button" id="view" class="icon-btn" aria-label="Show provider key"><i data-icon="eye"></i></button></span></label>
+        <p class="note"><i data-icon="lock"></i>Stored in the local configuration file with 0600 permissions. Requests use strict passthrough.</p>
+        <p id="result" role="status" hidden></p>
+        <div class="buttons">
+          <button class="btn" type="button" id="test"><i data-icon="plug-connected"></i>Test connection</button>
+          <button class="btn primary" id="save">Save provider</button>
+        </div>
+      </form>
+      <section id="credentials" hidden>
+        <h3>Client credentials</h3>
+        <p>CC Switch is optional. Use these credentials in CC Switch or directly in Codex.</p>
+        <label>Base URL<span class="copy-line"><input id="base" readonly><button class="icon-btn" id="base-copy" aria-label="Copy base URL"><i data-icon="copy"></i></button></span></label>
+        <label>API key<span class="copy-line"><textarea id="token" rows="2" readonly spellcheck="false"></textarea>
+          <button class="icon-btn" id="show-token" aria-label="Show proxy key"><i data-icon="eye"></i></button>
+          <button class="icon-btn" id="token-copy" aria-label="Copy API key"><i data-icon="copy"></i></button></span></label>
+        <div class="buttons"><button id="rotate" class="btn"><i data-icon="refresh"></i><span>Rotate key</span></button><button class="btn danger" id="revoke">Revoke key</button></div>
+      </section>
+      <button class="btn danger" id="delete" hidden><i data-icon="trash"></i>Delete provider</button>
+    </section>
+    <section id="config-panel" hidden>
+      <p id="config-path"></p><p>Keys are hidden. Restart the service to apply manual configuration changes.</p>
+      <pre></pre><button id="config-copy" class="btn"><i data-icon="copy"></i>Copy redacted config</button>
+    </section>
+  </div>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p></p><div class="buttons"><button class="btn" id="cancel">Cancel</button><button class="btn primary" id="accept"></button></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

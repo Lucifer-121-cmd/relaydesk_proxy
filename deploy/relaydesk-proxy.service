@@ -1,0 +1,32 @@
+[Unit]
+Description=RelayDesk Proxy
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/relaydesk-proxy
+StateDirectory=relaydesk-proxy
+StateDirectoryMode=0700
+LogsDirectory=relaydesk-proxy
+LogsDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/env node /opt/relaydesk-proxy/src/cli.mjs --headless --config /var/lib/relaydesk-proxy/config.json --log-file /var/log/relaydesk-proxy/activity.jsonl
+Restart=on-failure
+RestartSec=4s
+TimeoutStopSec=10s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

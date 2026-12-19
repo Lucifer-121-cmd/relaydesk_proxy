@@ -1,0 +1,12 @@
+# Merge this top-level setting before the first [table] in ~/.codex/config.toml.
+model_provider = "relaydesk"
+
+# Keep your existing model and reasoning settings.
+[model_providers.relaydesk]
+name = "RelayDesk Proxy"
+base_url = "http://127.0.0.1:20570/v1"
+env_key = "RELAYDESK_API_KEY"
+wire_api = "responses"
+supports_websockets = false
+request_max_retries = 0
+stream_max_retries = 0

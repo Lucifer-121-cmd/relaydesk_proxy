@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 126" fill="none">
+  <defs>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#162237"/><stop offset="1" stop-color="#293d56"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#c8ff69" stop-opacity=".5"/><stop offset="1" stop-color="#a1f766" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <path d="M0 0V4" stroke="#8fa8bc" stroke-opacity=".35"/>
+    </pattern>
+    <g id="pine">
+      <path d="M0 0V-10m-5 4 5-8 5 8h-10l5-5 5 5m-9-6 4-8 4 8h-8" fill="#19263a" stroke="#19263a"/>
+    </g>
+    <g id="star"><path d="M0-3Q0 0 3 0Q0 0 0 3Q0 0-3 0Q0 0 0-3" fill="#eff4d3"/></g>
+  </defs>
+  <path fill="url(#night)" d="M0 0h280v126H0z"/>
+  <use href="#star" x="25" y="31"/><use href="#star" x="74" y="17"/><use href="#star" x="204" y="36"/><use href="#star" x="252" y="19"/>
+  <g fill="#869bb0"><circle cx="32" cy="58" r="1"/><circle cx="111" cy="27" r="1"/><circle cx="82" cy="47" r="1"/><circle cx="174" cy="12" r="1"/><circle cx="239" cy="46" r="1"/><circle cx="49" cy="19" r=".8"/><circle cx="193" cy="65" r=".8"/></g>
+  <path d="M-5 77 38 51 63 65 78 60 121 84 164 72 191 80 241 54 286 80V125H-4" fill="#384e68" stroke="#516582"/>
+  <path d="M-5 77 38 51 63 65 78 60 121 84 164 72 191 80 241 54 286 80V125H-4" fill="url(#lines)"/>
+  <path d="M0 65 33 78 48 74 98 92 164 76 178 79 213 66 264 79 280 71V126H0" fill="#263b55" stroke="#4b6381"/>
+  <g stroke="#9eb2bc" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M125 100 140 40 155 100 130 84 149 71 134 62 143 53M125 100l25-16-19-13 15-9-9-9M140 43v-9"/>
+    <path d="M130 84h20m-18-13h16m-14-9h12"/>
+  </g>
+  <g stroke="#c5fa6b" stroke-width="1.7" stroke-linecap="round">
+    <path d="M132 27q-8 8 0 16m16-16q8 8 0 16"/>
+    <path d="M126 21q-14 14 0 28m28-28q14 14 0 28" opacity=".72"/>
+    <path d="M120 15q-20 20 0 40m40-40q20 20 0 40" opacity=".4"/>
+  </g>
+  <circle fill="url(#light)" cx="140" cy="35" r="17"/><circle fill="#d7fc80" cx="140" cy="35" r="3.7"/>
+  <path d="M0 85Q50 116 113 96T214 100L280 91V127H0" fill="#19263a"/>
+  <use href="#pine" x="16" y="102"/><use href="#pine" x="31" y="106"/><use href="#pine" x="40" y="109"/><use href="#pine" x="72" y="111"/><use href="#pine" x="223" y="108"/><use href="#pine" x="234" y="105"/><use href="#pine" x="254" y="100"/><use href="#pine" x="269" y="100"/>
+</svg>
